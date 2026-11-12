@@ -1,0 +1,27 @@
+#ifndef TRAPDOORVIEW_H
+#define TRAPDOORVIEW_H
+
+#include <QWidget>
+#include <QTcpServer>
+
+namespace Ui {
+class TrapdoorView;
+}
+
+class TrapdoorView : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit TrapdoorView(QWidget *parent = nullptr);
+    ~TrapdoorView();
+private slots:
+    void onStartClicked();
+    void onStopClicked();
+    void onNewConnection();
+private:
+    Ui::TrapdoorView *ui;
+    QTcpServer *server;
+};
+
+#endif // TRAPDOORVIEW_H
