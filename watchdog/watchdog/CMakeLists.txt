@@ -12,6 +12,8 @@ qt_add_executable(watchdog
     mainwindow.h
     mainwindow.ui
     scanner.h scanner.cpp
+    device.h device.cpp
+    watchdog.h watchdog.cpp
 )
 
 target_link_libraries(watchdog
