@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 project(watchdog LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Sql)
 
 qt_standard_project_setup()
 
@@ -14,14 +14,17 @@ qt_add_executable(watchdog
     scanner.h scanner.cpp
     device.h device.cpp
     watchdog.h watchdog.cpp
+    databasemanager.h databasemanager.cpp
 )
 
 target_link_libraries(watchdog
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt::Sql
 )
 
+include(GNUInstallDirs)
 install(TARGETS watchdog
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

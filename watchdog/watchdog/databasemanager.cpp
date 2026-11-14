@@ -1,0 +1,102 @@
+#include <QDateTime>
+#include "databasemanager.h"
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QDebug>
+
+DatabaseManager::DatabaseManager()
+{
+}
+
+bool DatabaseManager::open(const QString &path)
+{
+    m_db = QSqlDatabase::addDatabase("QSQLITE");
+    m_db.setDatabaseName(path);
+
+    if (!m_db.open()) {
+        qDebug() << "Cannot open database:" << m_db.lastError().text();
+        return false;
+    }
+    return true;
+}
+
+bool DatabaseManager::createTables()
+{
+    QSqlQuery query;
+
+    bool ok = query.exec(
+        "CREATE TABLE IF NOT EXISTS devices ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "ip TEXT, mac TEXT UNIQUE, vendor TEXT, device_name TEXT, "
+        "status TEXT, first_seen TEXT, last_seen TEXT, trusted INTEGER DEFAULT 0)");
+
+    ok = ok && query.exec(
+             "CREATE TABLE IF NOT EXISTS mac_vendors ("
+             "prefix TEXT PRIMARY KEY, vendor_name TEXT)");
+
+    ok = ok && query.exec(
+             "CREATE TABLE IF NOT EXISTS alerts ("
+             "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+             "type TEXT, message TEXT, severity TEXT, "
+             "timestamp TEXT, acknowledged INTEGER DEFAULT 0)");
+
+    ok = ok && query.exec(
+             "CREATE TABLE IF NOT EXISTS settings ("
+             "key TEXT PRIMARY KEY, value TEXT)");
+
+    if (!ok)
+        qDebug() << "Create tables failed:" << query.lastError().text();
+    return ok;
+}bool DatabaseManager::saveDevice(const Device &device)
+{
+    QString format = "yyyy-MM-dd HH:mm:ss";
+
+    QSqlQuery check;
+    check.prepare("SELECT id FROM devices WHERE mac = :mac");
+    check.bindValue(":mac", device.mac());
+    check.exec();
+
+    if (check.next()) {
+        QSqlQuery update;
+        update.prepare("UPDATE devices SET ip = :ip, last_seen = :last WHERE mac = :mac");
+        update.bindValue(":ip", device.ip());
+        update.bindValue(":last", device.lastSeen().toString(format));
+        update.bindValue(":mac", device.mac());
+        update.exec();
+        return false;
+    }
+
+    QSqlQuery insert;
+    insert.prepare("INSERT INTO devices "
+                   "(ip, mac, vendor, device_name, status, first_seen, last_seen, trusted) "
+                   "VALUES (:ip, :mac, :vendor, :name, :status, :first, :last, :trusted)");
+    insert.bindValue(":ip", device.ip());
+    insert.bindValue(":mac", device.mac());
+    insert.bindValue(":vendor", device.vendor());
+    insert.bindValue(":name", device.deviceName());
+    insert.bindValue(":status", device.status());
+    insert.bindValue(":first", device.firstSeen().toString(format));
+    insert.bindValue(":last", device.lastSeen().toString(format));
+    insert.bindValue(":trusted", device.status() == "Trusted" ? 1 : 0);
+    insert.exec();
+    return true;
+}
+bool DatabaseManager::addAlert(const QString &type, const QString &message, const QString &severity)
+{
+    QSqlQuery query;
+    query.prepare("INSERT INTO alerts (type, message, severity, timestamp, acknowledged) "
+                  "VALUES (:type, :message, :severity, :time, 0)");
+    query.bindValue(":type", type);
+    query.bindValue(":message", message);
+    query.bindValue(":severity", severity);
+    query.bindValue(":time", QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss"));
+    return query.exec();
+}
+
+int DatabaseManager::alertCount()
+{
+    QSqlQuery query("SELECT COUNT(*) FROM alerts");
+    if (query.next())
+        return query.value(0).toInt();
+    return 0;
+}

@@ -9,14 +9,26 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
+    m_db.open("cerberus.db");
+    m_db.createTables();
+
     Watchdog *watchdog = new Watchdog(this);
 
-    connect(watchdog, &Watchdog::deviceFound, this, [](const Device &d) {
-        qDebug() << "Found:" << d.ip() << d.mac() << d.vendor() << d.status();
+    connect(watchdog, &Watchdog::deviceFound, this, [this](const Device &d) {
+        bool isNew = m_db.saveDevice(d);
+        if (isNew) {
+            m_db.addAlert("Unknown Device",
+                          "New device connected: " + d.ip() + " (" + d.mac() + ")",
+                          "High");
+            qDebug() << "NEW device saved + alert created:" << d.ip() << d.mac();
+        } else {
+            qDebug() << "Known device updated:" << d.ip() << d.mac();
+        }
     });
 
-    connect(watchdog, &Watchdog::scanFinished, this, [](int count) {
-        qDebug() << "Scan finished. Devices:" << count;
+    connect(watchdog, &Watchdog::scanFinished, this, [this](int count) {
+        qDebug() << "Scan finished. Devices:" << count
+                 << "Alerts in database:" << m_db.alertCount();
     });
 
     watchdog->start();
