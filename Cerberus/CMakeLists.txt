@@ -12,9 +12,9 @@ qt_add_executable(Cerberus
     mainwindow.h
     mainwindow.ui
 
-    trapdoor/trapdoorview.cpp
-    trapdoor/trapdoorview.h
-    trapdoor/trapdoorview.ui
+    ../trapdoor/trapdoorview.h
+    ../trapdoor/trapdoorview.cpp
+    ../trapdoor/trapdoorview.ui
 
 )
 
