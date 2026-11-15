@@ -91,6 +91,11 @@ MainWindow::MainWindow(QWidget *parent)
         "QHeaderView::section { background-color: #0f1729; color: #9ca3af;"
         "                       padding: 6px; border: none; }"
         "QTableWidget::item:selected { background-color: #1e3a8a; }"
+        "QLineEdit { background-color: #0f1729; border: 1px solid #1f2937;"
+        "            border-radius: 4px; padding: 6px; }"
+        "#pageButton { background-color: #0f1729; border: 1px solid #1f2937;"
+        "              border-radius: 4px; padding: 6px 12px; }"
+        "#pageButton:disabled { color: #4b5563; }"
         );
 }
 

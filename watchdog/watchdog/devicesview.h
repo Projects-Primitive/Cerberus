@@ -4,6 +4,9 @@
 #include <QWidget>
 #include <QTableWidget>
 #include <QPushButton>
+#include <QLineEdit>
+#include <QLabel>
+#include <QList>
 #include "databasemanager.h"
 #include "watchdog.h"
 
@@ -18,11 +21,25 @@ private:
     void startScan();
     void onDeviceFound(const Device &found);
     void onScanFinished(int count);
+    void applyFilter();
+    void showPage();
+    void goPrevious();
+    void goNext();
 
     DatabaseManager *m_db;
     QTableWidget *m_table;
     QPushButton *m_scanButton;
     Watchdog *m_watchdog;
+
+    QLineEdit *m_search;
+    QPushButton *m_prevButton;
+    QPushButton *m_nextButton;
+    QLabel *m_pageLabel;
+
+    QList<Device> m_all;
+    QList<Device> m_filtered;
+    int m_page = 0;
+    int m_pageSize = 10;
 };
 
 #endif // DEVICESVIEW_H
