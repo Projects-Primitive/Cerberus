@@ -22,6 +22,7 @@ public:
     void setDeviceName(const QString &name);
     void setStatus(const QString &status);
     void setLastSeen(const QDateTime &time);
+        void setFirstSeen(const QDateTime &time);
 
 private:
     QString m_ip;

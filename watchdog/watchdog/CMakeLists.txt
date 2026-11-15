@@ -15,6 +15,7 @@ qt_add_executable(watchdog
     device.h device.cpp
     watchdog.h watchdog.cpp
     databasemanager.h databasemanager.cpp
+    devicesview.h devicesview.cpp
 )
 
 target_link_libraries(watchdog

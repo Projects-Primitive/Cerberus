@@ -30,3 +30,4 @@ void Device::setVendor(const QString &vendor) { m_vendor = vendor; }
 void Device::setDeviceName(const QString &name) { m_deviceName = name; }
 void Device::setStatus(const QString &status) { m_status = status; }
 void Device::setLastSeen(const QDateTime &time) { m_lastSeen = time; }
+void Device::setFirstSeen(const QDateTime &time) { m_firstSeen = time; }

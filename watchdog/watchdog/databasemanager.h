@@ -4,6 +4,7 @@
 #include <QString>
 #include <QSqlDatabase>
 #include "device.h"
+#include <QList>
 
 class DatabaseManager
 {
@@ -20,6 +21,7 @@ public:
 
     bool addVendor(const QString &prefix, const QString &vendorName);
     QString findVendor(const QString &prefix);
+        QList<Device> allDevices();
 
 private:
     QSqlDatabase m_db;

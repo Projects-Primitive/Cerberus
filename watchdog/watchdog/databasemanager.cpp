@@ -119,3 +119,21 @@ QString DatabaseManager::findVendor(const QString &prefix)
         return query.value(0).toString();
     return "Unknown";
 }
+QList<Device> DatabaseManager::allDevices()
+{
+    QList<Device> list;
+    QString format = "yyyy-MM-dd HH:mm:ss";
+
+    QSqlQuery query("SELECT ip, mac, vendor, device_name, status, first_seen, last_seen "
+                    "FROM devices ORDER BY last_seen DESC");
+    while (query.next()) {
+        Device d(query.value(0).toString(), query.value(1).toString());
+        d.setVendor(query.value(2).toString());
+        d.setDeviceName(query.value(3).toString());
+        d.setStatus(query.value(4).toString());
+        d.setFirstSeen(QDateTime::fromString(query.value(5).toString(), format));
+        d.setLastSeen(QDateTime::fromString(query.value(6).toString(), format));
+        list.append(d);
+    }
+    return list;
+}

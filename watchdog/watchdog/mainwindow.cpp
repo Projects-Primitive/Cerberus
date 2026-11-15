@@ -1,43 +1,97 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
-#include "watchdog.h"
-#include <QDebug>
+#include "devicesview.h"
+#include <QWidget>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QPushButton>
+#include <QLabel>
+#include <QStackedWidget>
+#include <QStringList>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    setWindowTitle("CERBERUS - The Three-Headed Guardian");
+    resize(1100, 650);
 
     m_db.open("cerberus.db");
     m_db.createTables();
-
     m_db.addVendor("C8E7D8", "My Router (test)");
 
-    Watchdog *watchdog = new Watchdog(this);
+    QWidget *central = new QWidget(this);
+    QHBoxLayout *mainLayout = new QHBoxLayout(central);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->setSpacing(0);
 
-    connect(watchdog, &Watchdog::deviceFound, this, [this](const Device &found) {
-        Device d = found;
-        QString prefix = d.mac().left(8).remove(":");
-        d.setVendor(m_db.findVendor(prefix));
+    QWidget *sidebar = new QWidget;
+    sidebar->setObjectName("sidebar");
+    sidebar->setFixedWidth(200);
+    QVBoxLayout *sideLayout = new QVBoxLayout(sidebar);
 
-        bool isNew = m_db.saveDevice(d);
-        if (isNew) {
-            m_db.addAlert("Unknown Device",
-                          "New device connected: " + d.ip() + " (" + d.mac() + ")",
-                          "High");
-            qDebug() << "NEW device saved + alert created:" << d.ip() << d.mac() << d.vendor();
+    QLabel *logo = new QLabel("CERBERUS");
+    logo->setObjectName("logo");
+    logo->setAlignment(Qt::AlignCenter);
+    sideLayout->addWidget(logo);
+
+    QStackedWidget *pages = new QStackedWidget;
+
+    QStringList names = {"Dashboard", "Devices", "Alerts", "Trapdoor",
+                         "Gatekeeper", "Banned IPs", "Reports", "Settings"};
+
+    for (int i = 0; i < names.size(); i++) {
+        QPushButton *button = new QPushButton(names[i]);
+        button->setObjectName("menuButton");
+        button->setCheckable(true);
+        button->setAutoExclusive(true);
+        sideLayout->addWidget(button);
+
+        QWidget *page;
+        if (names[i] == "Devices") {
+            page = new DevicesView(&m_db);
         } else {
-            qDebug() << "Known device updated:" << d.ip() << d.mac() << d.vendor();
+            QLabel *label = new QLabel(names[i] + " page (coming soon)");
+            label->setAlignment(Qt::AlignCenter);
+            page = label;
         }
-    });
+        pages->addWidget(page);
 
-    connect(watchdog, &Watchdog::scanFinished, this, [this](int count) {
-        qDebug() << "Scan finished. Devices:" << count
-                 << "Alerts in database:" << m_db.alertCount();
-    });
+        connect(button, &QPushButton::clicked, this, [pages, i]() {
+            pages->setCurrentIndex(i);
+        });
 
-    watchdog->start();
+        if (names[i] == "Devices") {
+            button->setChecked(true);
+            pages->setCurrentIndex(i);
+        }
+    }
+    sideLayout->addStretch();
+
+    mainLayout->addWidget(sidebar);
+    mainLayout->addWidget(pages);
+    setCentralWidget(central);
+
+    setStyleSheet(
+        "QMainWindow, QWidget { background-color: #0b1220; color: #e5e7eb; }"
+        "#sidebar { background-color: #090e1a; border-right: 1px solid #1f2937; }"
+        "#logo { font-size: 22px; font-weight: bold; color: #ef4444; padding: 20px 0; }"
+        "#menuButton { text-align: left; padding: 12px 16px; border: none;"
+        "              font-size: 14px; background: transparent; }"
+        "#menuButton:hover { background-color: #161d2e; }"
+        "#menuButton:checked { background-color: #7f1d1d; color: white; }"
+        "#pageTitle { font-size: 24px; font-weight: bold; }"
+        "#pageSubtitle { color: #9ca3af; }"
+        "#scanButton { background-color: #2563eb; color: white; padding: 8px 18px;"
+        "              border: none; border-radius: 4px; }"
+        "#scanButton:hover { background-color: #1d4ed8; }"
+        "QTableWidget { background-color: #0f1729; gridline-color: #1f2937;"
+        "               border: 1px solid #1f2937; }"
+        "QHeaderView::section { background-color: #0f1729; color: #9ca3af;"
+        "                       padding: 6px; border: none; }"
+        "QTableWidget::item:selected { background-color: #1e3a8a; }"
+        );
 }
 
 MainWindow::~MainWindow()
