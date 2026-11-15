@@ -25,6 +25,8 @@ private:
     void showPage();
     void goPrevious();
     void goNext();
+    void showDetails();
+    int selectedIndex() const;
 
     DatabaseManager *m_db;
     QTableWidget *m_table;
@@ -35,6 +37,13 @@ private:
     QPushButton *m_prevButton;
     QPushButton *m_nextButton;
     QLabel *m_pageLabel;
+
+    QLabel *m_detailIp;
+    QLabel *m_detailMac;
+    QLabel *m_detailVendor;
+    QLabel *m_detailName;
+    QLabel *m_detailFirst;
+    QLabel *m_detailLast;
 
     QList<Device> m_all;
     QList<Device> m_filtered;

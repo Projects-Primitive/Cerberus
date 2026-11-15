@@ -96,6 +96,11 @@ MainWindow::MainWindow(QWidget *parent)
         "#pageButton { background-color: #0f1729; border: 1px solid #1f2937;"
         "              border-radius: 4px; padding: 6px 12px; }"
         "#pageButton:disabled { color: #4b5563; }"
+        "#panel { background-color: #0f1729; border: 1px solid #1f2937;"
+        "         border-radius: 6px; }"
+        "#panel QLabel { background: transparent; }"
+        "#panelTitle { font-size: 16px; font-weight: bold; }"
+        "#detailName { color: #9ca3af; }"
         );
 }
 

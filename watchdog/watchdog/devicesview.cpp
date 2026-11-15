@@ -1,6 +1,7 @@
 #include "devicesview.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QGridLayout>
 #include <QHeaderView>
 #include <QTableWidgetItem>
 #include <QColor>
@@ -42,8 +43,9 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     m_table->verticalHeader()->setVisible(false);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    layout->addWidget(m_table);
+    layout->addWidget(m_table, 1);
 
     m_prevButton = new QPushButton("Previous");
     m_prevButton->setObjectName("pageButton");
@@ -58,6 +60,31 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
     pager->addWidget(m_nextButton);
     layout->addLayout(pager);
 
+    QWidget *detailsPanel = new QWidget;
+    detailsPanel->setObjectName("panel");
+    QGridLayout *grid = new QGridLayout(detailsPanel);
+
+    QLabel *detailsTitle = new QLabel("Device Details");
+    detailsTitle->setObjectName("panelTitle");
+    grid->addWidget(detailsTitle, 0, 0, 1, 2);
+
+    auto addRow = [&](int row, const QString &name, QLabel *&valueLabel) {
+        QLabel *nameLabel = new QLabel(name);
+        nameLabel->setObjectName("detailName");
+        valueLabel = new QLabel("-");
+        grid->addWidget(nameLabel, row, 0);
+        grid->addWidget(valueLabel, row, 1);
+    };
+    addRow(1, "IP Address", m_detailIp);
+    addRow(2, "MAC Address", m_detailMac);
+    addRow(3, "Vendor", m_detailVendor);
+    addRow(4, "Device Name", m_detailName);
+    addRow(5, "First Seen", m_detailFirst);
+    addRow(6, "Last Seen", m_detailLast);
+    grid->setColumnStretch(1, 1);
+
+    layout->addWidget(detailsPanel);
+
     m_watchdog = new Watchdog(this);
     connect(m_scanButton, &QPushButton::clicked, this, &DevicesView::startScan);
     connect(m_watchdog, &Watchdog::deviceFound, this, &DevicesView::onDeviceFound);
@@ -65,6 +92,7 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
     connect(m_search, &QLineEdit::textChanged, this, &DevicesView::applyFilter);
     connect(m_prevButton, &QPushButton::clicked, this, &DevicesView::goPrevious);
     connect(m_nextButton, &QPushButton::clicked, this, &DevicesView::goNext);
+    connect(m_table, &QTableWidget::itemSelectionChanged, this, &DevicesView::showDetails);
 
     loadDevices();
 }
@@ -95,6 +123,8 @@ void DevicesView::applyFilter()
 
 void DevicesView::showPage()
 {
+    m_table->clearSelection();
+
     int total = m_filtered.size();
     int totalPages = std::max(1, (total + m_pageSize - 1) / m_pageSize);
     m_page = std::min(m_page, totalPages - 1);
@@ -126,6 +156,39 @@ void DevicesView::showPage()
     m_pageLabel->setText(QString("Page %1 / %2").arg(m_page + 1).arg(totalPages));
     m_prevButton->setEnabled(m_page > 0);
     m_nextButton->setEnabled(m_page < totalPages - 1);
+
+    showDetails();
+}
+
+int DevicesView::selectedIndex() const
+{
+    QList<QTableWidgetSelectionRange> ranges = m_table->selectedRanges();
+    if (ranges.isEmpty())
+        return -1;
+    return m_page * m_pageSize + ranges.first().topRow();
+}
+
+void DevicesView::showDetails()
+{
+    int index = selectedIndex();
+
+    if (index < 0 || index >= m_filtered.size()) {
+        m_detailIp->setText("-");
+        m_detailMac->setText("-");
+        m_detailVendor->setText("-");
+        m_detailName->setText("-");
+        m_detailFirst->setText("-");
+        m_detailLast->setText("-");
+        return;
+    }
+
+    const Device &d = m_filtered[index];
+    m_detailIp->setText(d.ip());
+    m_detailMac->setText(d.mac());
+    m_detailVendor->setText(d.vendor());
+    m_detailName->setText(d.deviceName());
+    m_detailFirst->setText(d.firstSeen().toString("yyyy-MM-dd HH:mm"));
+    m_detailLast->setText(d.lastSeen().toString("yyyy-MM-dd HH:mm"));
 }
 
 void DevicesView::goPrevious()
