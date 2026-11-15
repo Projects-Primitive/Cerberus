@@ -101,6 +101,13 @@ MainWindow::MainWindow(QWidget *parent)
         "#panel QLabel { background: transparent; }"
         "#panelTitle { font-size: 16px; font-weight: bold; }"
         "#detailName { color: #9ca3af; }"
+        "#trustButton { background-color: #2563eb; color: white; padding: 10px;"
+        "               border: none; border-radius: 4px; }"
+        "#trustButton:hover { background-color: #1d4ed8; }"
+        "#blockButton { background-color: #b91c1c; color: white; padding: 10px;"
+        "               border: none; border-radius: 4px; }"
+        "#blockButton:hover { background-color: #991b1b; }"
+        "#trustButton:disabled, #blockButton:disabled { background-color: #1f2937; color: #6b7280; }"
         );
 }
 

@@ -137,3 +137,12 @@ QList<Device> DatabaseManager::allDevices()
     }
     return list;
 }
+bool DatabaseManager::setDeviceStatus(const QString &mac, const QString &status)
+{
+    QSqlQuery query;
+    query.prepare("UPDATE devices SET status = :status, trusted = :trusted WHERE mac = :mac");
+    query.bindValue(":status", status);
+    query.bindValue(":trusted", status == "Trusted" ? 1 : 0);
+    query.bindValue(":mac", mac);
+    return query.exec();
+}

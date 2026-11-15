@@ -27,6 +27,8 @@ private:
     void goNext();
     void showDetails();
     int selectedIndex() const;
+    void setStatusOfSelected(const QString &status);
+    void selectByMac(const QString &mac);
 
     DatabaseManager *m_db;
     QTableWidget *m_table;
@@ -44,6 +46,9 @@ private:
     QLabel *m_detailName;
     QLabel *m_detailFirst;
     QLabel *m_detailLast;
+
+    QPushButton *m_trustButton;
+    QPushButton *m_blockButton;
 
     QList<Device> m_all;
     QList<Device> m_filtered;

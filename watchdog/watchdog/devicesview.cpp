@@ -83,7 +83,27 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
     addRow(6, "Last Seen", m_detailLast);
     grid->setColumnStretch(1, 1);
 
-    layout->addWidget(detailsPanel);
+    QWidget *trustPanel = new QWidget;
+    trustPanel->setObjectName("panel");
+    QVBoxLayout *trustLayout = new QVBoxLayout(trustPanel);
+
+    QLabel *trustTitle = new QLabel("Trust Device");
+    trustTitle->setObjectName("panelTitle");
+
+    m_trustButton = new QPushButton("Mark as Trusted");
+    m_trustButton->setObjectName("trustButton");
+    m_blockButton = new QPushButton("Block Device");
+    m_blockButton->setObjectName("blockButton");
+
+    trustLayout->addWidget(trustTitle);
+    trustLayout->addWidget(m_trustButton);
+    trustLayout->addWidget(m_blockButton);
+    trustLayout->addStretch();
+
+    QHBoxLayout *bottom = new QHBoxLayout;
+    bottom->addWidget(detailsPanel, 2);
+    bottom->addWidget(trustPanel, 1);
+    layout->addLayout(bottom);
 
     m_watchdog = new Watchdog(this);
     connect(m_scanButton, &QPushButton::clicked, this, &DevicesView::startScan);
@@ -93,6 +113,12 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
     connect(m_prevButton, &QPushButton::clicked, this, &DevicesView::goPrevious);
     connect(m_nextButton, &QPushButton::clicked, this, &DevicesView::goNext);
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &DevicesView::showDetails);
+    connect(m_trustButton, &QPushButton::clicked, this, [this]() {
+        setStatusOfSelected("Trusted");
+    });
+    connect(m_blockButton, &QPushButton::clicked, this, [this]() {
+        setStatusOfSelected("Blocked");
+    });
 
     loadDevices();
 }
@@ -171,8 +197,12 @@ int DevicesView::selectedIndex() const
 void DevicesView::showDetails()
 {
     int index = selectedIndex();
+    bool hasSelection = (index >= 0 && index < m_filtered.size());
 
-    if (index < 0 || index >= m_filtered.size()) {
+    m_trustButton->setEnabled(hasSelection);
+    m_blockButton->setEnabled(hasSelection);
+
+    if (!hasSelection) {
         m_detailIp->setText("-");
         m_detailMac->setText("-");
         m_detailVendor->setText("-");
@@ -189,6 +219,41 @@ void DevicesView::showDetails()
     m_detailName->setText(d.deviceName());
     m_detailFirst->setText(d.firstSeen().toString("yyyy-MM-dd HH:mm"));
     m_detailLast->setText(d.lastSeen().toString("yyyy-MM-dd HH:mm"));
+}
+
+void DevicesView::setStatusOfSelected(const QString &status)
+{
+    int index = selectedIndex();
+    if (index < 0 || index >= m_filtered.size())
+        return;
+
+    Device d = m_filtered[index];
+    m_db->setDeviceStatus(d.mac(), status);
+
+    if (status == "Trusted") {
+        m_db->addAlert("Device Trusted",
+                       "Device marked as trusted: " + d.ip() + " (" + d.mac() + ")",
+                       "Info");
+    } else {
+        m_db->addAlert("Device Blocked",
+                       "Device blocked: " + d.ip() + " (" + d.mac() + ")",
+                       "Medium");
+    }
+
+    loadDevices();
+    selectByMac(d.mac());
+}
+
+void DevicesView::selectByMac(const QString &mac)
+{
+    for (int i = 0; i < m_filtered.size(); i++) {
+        if (m_filtered[i].mac() == mac) {
+            m_page = i / m_pageSize;
+            showPage();
+            m_table->selectRow(i % m_pageSize);
+            return;
+        }
+    }
 }
 
 void DevicesView::goPrevious()
