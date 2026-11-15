@@ -3,7 +3,6 @@
 
 #include "scanner.h"
 #include "device.h"
-#include <QMap>
 
 class Watchdog : public Scanner
 {
@@ -21,9 +20,6 @@ signals:
 private:
     void pingSweep();
     QString readArpTable();
-    QString lookupVendor(const QString &mac) const;
-
-    QMap<QString, QString> m_vendors;
 };
 
 #endif // WATCHDOG_H

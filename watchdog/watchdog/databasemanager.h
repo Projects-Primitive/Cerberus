@@ -12,9 +12,14 @@ public:
 
     bool open(const QString &path);
     bool createTables();
-        bool saveDevice(const Device &device);
+
+    bool saveDevice(const Device &device);
+
     bool addAlert(const QString &type, const QString &message, const QString &severity);
     int alertCount();
+
+    bool addVendor(const QString &prefix, const QString &vendorName);
+    QString findVendor(const QString &prefix);
 
 private:
     QSqlDatabase m_db;

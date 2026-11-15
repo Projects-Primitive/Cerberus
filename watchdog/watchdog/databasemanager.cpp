@@ -100,3 +100,22 @@ int DatabaseManager::alertCount()
         return query.value(0).toInt();
     return 0;
 }
+bool DatabaseManager::addVendor(const QString &prefix, const QString &vendorName)
+{
+    QSqlQuery query;
+    query.prepare("INSERT OR REPLACE INTO mac_vendors (prefix, vendor_name) "
+                  "VALUES (:prefix, :name)");
+    query.bindValue(":prefix", prefix.toUpper());
+    query.bindValue(":name", vendorName);
+    return query.exec();
+}
+
+QString DatabaseManager::findVendor(const QString &prefix)
+{
+    QSqlQuery query;
+    query.prepare("SELECT vendor_name FROM mac_vendors WHERE prefix = :prefix");
+    query.bindValue(":prefix", prefix.toUpper());
+    if (query.exec() && query.next())
+        return query.value(0).toString();
+    return "Unknown";
+}

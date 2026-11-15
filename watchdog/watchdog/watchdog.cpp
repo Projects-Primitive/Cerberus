@@ -6,7 +6,6 @@
 Watchdog::Watchdog(QObject *parent)
     : Scanner(parent)
 {
-    m_vendors["C8E7D8"] = "My Router (test)";
 }
 
 QString Watchdog::name() const
@@ -29,7 +28,6 @@ void Watchdog::start()
         QString mac = match.captured(2).toUpper().replace("-", ":");
 
         Device device(ip, mac);
-        device.setVendor(lookupVendor(mac));
         emit deviceFound(device);
         count++;
     }
@@ -59,10 +57,4 @@ QString Watchdog::readArpTable()
     process.start("arp", QStringList() << "-a");
     process.waitForFinished();
     return process.readAllStandardOutput();
-}
-
-QString Watchdog::lookupVendor(const QString &mac) const
-{
-    QString oui = mac.left(8).remove(":");
-    return m_vendors.value(oui, "Unknown");
 }
