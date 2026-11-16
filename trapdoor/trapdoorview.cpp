@@ -2,6 +2,9 @@
 #include <QHostAddress>
 #include <QTcpSocket>
 #include <QDateTime>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QSqlError>
 #include <QTableWidgetItem>
 #include "ui_trapdoorview.h"
 
@@ -16,6 +19,7 @@ TrapdoorView::TrapdoorView(QWidget *parent)
     connect(ui->startButton, &QPushButton::clicked, this, &TrapdoorView::onStartClicked);
     connect(ui->stopButton, &QPushButton::clicked, this, &TrapdoorView::onStopClicked);
     ui->hitsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    setupDatabase();
     ui->statusLabel->setText("Status: Stopped");
     ui->statusLabel->setStyleSheet("color: #ff4d4d; font-weight: bold;");
     setStyleSheet(
@@ -73,5 +77,40 @@ void TrapdoorView::onNewConnection()
     QString banner = ui->bannerTextEdit->toPlainText();
     client->write(banner.toUtf8());
     ui->logTextEdit->appendPlainText(ip + " sent: " + firstData);
+    QSqlQuery q;
+    q.prepare("INSERT INTO trapdoor_hits (ip, port, time, first_data) "
+              "VALUES (?, ?, ?, ?)");
+    q.addBindValue(ip);
+    q.addBindValue(clientPort);
+    q.addBindValue(time);
+    q.addBindValue(firstData);
+    q.exec();
+    QSqlQuery a;
+    a.prepare("INSERT INTO alerts (type, severity, message, time) "
+              "VALUES (?, ?, ?, ?)");
+    a.addBindValue("Trapdoor Hit");
+    a.addBindValue("Medium");
+    a.addBindValue("Hit from " + ip + " on port " + QString::number(clientPort));
+    a.addBindValue(time);
+    a.exec();
     client->disconnectFromHost();
+}
+void TrapdoorView::setupDatabase()
+{
+    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
+    db.setDatabaseName("cerberus.db");
+
+    if (!db.open()) {
+
+        ui->logTextEdit->appendPlainText("DB error: " + db.lastError().text());
+        return;
+    }
+    QSqlQuery query;
+    query.exec("CREATE TABLE IF NOT EXISTS trapdoor_hits ("
+               "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+               "ip TEXT, port INTEGER, time TEXT, first_data TEXT)");
+    query.exec("CREATE TABLE IF NOT EXISTS alerts ("
+               "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+               "type TEXT, severity TEXT, message TEXT, time TEXT)");
+    ui->logTextEdit->appendPlainText("Database connected");
 }

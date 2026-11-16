@@ -19,7 +19,9 @@ private slots:
     void onStartClicked();
     void onStopClicked();
     void onNewConnection();
+
 private:
+    void setupDatabase();
     Ui::TrapdoorView *ui;
     QTcpServer *server;
 };
