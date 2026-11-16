@@ -1,6 +1,8 @@
 #include "trapdoorview.h"
 #include <QHostAddress>
 #include <QTcpSocket>
+#include <QDateTime>
+#include <QTableWidgetItem>
 #include "ui_trapdoorview.h"
 
 TrapdoorView::TrapdoorView(QWidget *parent)
@@ -14,6 +16,19 @@ TrapdoorView::TrapdoorView(QWidget *parent)
     connect(ui->startButton, &QPushButton::clicked, this, &TrapdoorView::onStartClicked);
     connect(ui->stopButton, &QPushButton::clicked, this, &TrapdoorView::onStopClicked);
     ui->hitsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->statusLabel->setText("Status: Stopped");
+    ui->statusLabel->setStyleSheet("color: #ff4d4d; font-weight: bold;");
+    setStyleSheet(
+        "QWidget { background-color: #0b1220; color: #e6e6e6; }"
+        "QGroupBox { border: 1px solid white; margin-top: 10px; padding-top: 10px; }"
+        "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }"
+        "QSpinBox, QComboBox, QTextEdit, QPlainTextEdit { border: 1px solid white; background-color: #0d1626; }"
+        "QTableWidget { border: 1px solid white; background-color: #0d1626; gridline-color: #8a94a6; }"
+        "QHeaderView::section { background-color: #16213a; border: 1px solid #8a94a6; padding: 4px; }"
+        "QPushButton { border-radius: 4px; padding: 6px; }"
+        "QPushButton#startButton { background-color: #1e9e4a; }"
+        "QPushButton#stopButton { background-color: #d63031; }"
+        );
 }
 
 TrapdoorView::~TrapdoorView()
@@ -29,6 +44,7 @@ void TrapdoorView::onStartClicked()
 
     if (server->listen(QHostAddress::Any, port)) {
         ui->statusLabel->setText("Status: Running");
+        ui->statusLabel->setStyleSheet("color: #2ecc71; font-weight: bold;");
     } else {
         ui->statusLabel->setText("Status: Failed");
     }
@@ -38,14 +54,24 @@ void TrapdoorView::onStopClicked()
 {
     server->close();
     ui->statusLabel->setText("Status: Stopped");
+    ui->statusLabel->setStyleSheet("color: #ff4d4d; font-weight: bold;");
 }
 
 void TrapdoorView::onNewConnection()
 {
     QTcpSocket *client = server->nextPendingConnection();
-
+    QString ip = client->peerAddress().toString();
+    quint16 clientPort = client->peerPort();
+    QString time = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
+    int row = ui->hitsTable->rowCount();
+    ui->hitsTable->insertRow(row);
+    ui->hitsTable->setItem(row, 0, new QTableWidgetItem(ip));
+    ui->hitsTable->setItem(row, 1, new QTableWidgetItem(QString::number(clientPort)));
+    ui->hitsTable->setItem(row, 2, new QTableWidgetItem(time));
+    client->waitForReadyRead(1000);
+    QString firstData = QString::fromUtf8(client->readAll()).trimmed();
     QString banner = ui->bannerTextEdit->toPlainText();
     client->write(banner.toUtf8());
-
+    ui->logTextEdit->appendPlainText(ip + " sent: " + firstData);
     client->disconnectFromHost();
 }
