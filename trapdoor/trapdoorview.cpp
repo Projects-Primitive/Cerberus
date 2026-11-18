@@ -20,6 +20,7 @@ TrapdoorView::TrapdoorView(QWidget *parent)
     connect(ui->stopButton, &QPushButton::clicked, this, &TrapdoorView::onStopClicked);
     ui->hitsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     setupDatabase();
+    loadHits();
     ui->statusLabel->setText("Status: Stopped");
     ui->statusLabel->setStyleSheet("color: #ff4d4d; font-weight: bold;");
     setStyleSheet(
@@ -113,4 +114,16 @@ void TrapdoorView::setupDatabase()
                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                "type TEXT, severity TEXT, message TEXT, time TEXT)");
     ui->logTextEdit->appendPlainText("Database connected");
+}
+
+void TrapdoorView::loadHits()
+{
+    QSqlQuery query("SELECT ip, port, time FROM trapdoor_hits ORDER BY id");
+    while (query.next()) {
+        int row = ui->hitsTable->rowCount();
+        ui->hitsTable->insertRow(row);
+        ui->hitsTable->setItem(row, 0, new QTableWidgetItem(query.value(0).toString()));
+        ui->hitsTable->setItem(row, 1, new QTableWidgetItem(query.value(1).toString()));
+        ui->hitsTable->setItem(row, 2, new QTableWidgetItem(query.value(2).toString()));
+    }
 }
