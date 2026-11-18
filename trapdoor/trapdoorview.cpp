@@ -77,7 +77,8 @@ void TrapdoorView::onNewConnection()
     QString firstData = QString::fromUtf8(client->readAll()).trimmed();
     QString banner = ui->bannerTextEdit->toPlainText();
     client->write(banner.toUtf8());
-    ui->logTextEdit->appendPlainText(ip + " sent: " + firstData);
+    ui->logTextEdit->appendPlainText("[" + time + "] Trapdoor Hit from " + ip + ":" + QString::number(clientPort));
+    ui->logTextEdit->appendPlainText("    First data: " + firstData);
     QSqlQuery q;
     q.prepare("INSERT INTO trapdoor_hits (ip, port, time, first_data) "
               "VALUES (?, ?, ?, ?)");
