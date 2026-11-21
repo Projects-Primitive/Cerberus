@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "devicesview.h"
+#include "../../trapdoor/trapdoorview.h"
 #include <QWidget>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -52,6 +53,8 @@ MainWindow::MainWindow(QWidget *parent)
         QWidget *page;
         if (names[i] == "Devices") {
             page = new DevicesView(&m_db);
+        } else if (names[i] == "Trapdoor") {
+            page = new TrapdoorView(this);
         } else {
             QLabel *label = new QLabel(names[i] + " page (coming soon)");
             label->setAlignment(Qt::AlignCenter);
