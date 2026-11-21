@@ -20,6 +20,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_db.open("cerberus.db");
     m_db.createTables();
     m_db.addVendor("C8E7D8", "My Router (test)");
+        m_db.addVendor("D019D3", "Itel Mobile");
 
     QWidget *central = new QWidget(this);
     QHBoxLayout *mainLayout = new QHBoxLayout(central);

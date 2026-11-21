@@ -58,8 +58,9 @@ bool DatabaseManager::createTables()
 
     if (check.next()) {
         QSqlQuery update;
-        update.prepare("UPDATE devices SET ip = :ip, last_seen = :last WHERE mac = :mac");
+        update.prepare("UPDATE devices SET ip = :ip, vendor = :vendor, last_seen = :last WHERE mac = :mac");
         update.bindValue(":ip", device.ip());
+        update.bindValue(":vendor", device.vendor());
         update.bindValue(":last", device.lastSeen().toString(format));
         update.bindValue(":mac", device.mac());
         update.exec();

@@ -72,6 +72,7 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
         QLabel *nameLabel = new QLabel(name);
         nameLabel->setObjectName("detailName");
         valueLabel = new QLabel("-");
+                valueLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
         grid->addWidget(nameLabel, row, 0);
         grid->addWidget(valueLabel, row, 1);
     };
