@@ -88,13 +88,15 @@ void TrapdoorView::onNewConnection()
     q.addBindValue(firstData);
     q.exec();
     QSqlQuery a;
-    a.prepare("INSERT INTO alerts (type, severity, message, time) "
+    a.prepare("INSERT INTO alerts (type, severity, message, timestamp) "
               "VALUES (?, ?, ?, ?)");
     a.addBindValue("Trapdoor Hit");
     a.addBindValue("Medium");
     a.addBindValue("Hit from " + ip + " on port " + QString::number(clientPort));
     a.addBindValue(time);
-    a.exec();
+    if (!a.exec()) {
+        ui->logTextEdit->appendPlainText("Alert save failed: " + a.lastError().text());
+    }
     client->disconnectFromHost();
 }
 void TrapdoorView::setupDatabase()
@@ -113,7 +115,7 @@ void TrapdoorView::setupDatabase()
                "ip TEXT, port INTEGER, time TEXT, first_data TEXT)");
     query.exec("CREATE TABLE IF NOT EXISTS alerts ("
                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-               "type TEXT, severity TEXT, message TEXT, time TEXT)");
+               "type TEXT, message TEXT, severity TEXT, timestamp TEXT, acknowledged INTEGER DEFAULT 0)");
     ui->logTextEdit->appendPlainText("Database connected");
 }
 
