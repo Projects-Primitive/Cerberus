@@ -23,6 +23,7 @@ public:
     QString findVendor(const QString &prefix);
         QList<Device> allDevices();
             bool setDeviceStatus(const QString &mac, const QString &status);
+                bool setDeviceName(const QString &mac, const QString &name);
 
 private:
     QSqlDatabase m_db;

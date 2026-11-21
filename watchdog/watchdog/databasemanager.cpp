@@ -58,9 +58,12 @@ bool DatabaseManager::createTables()
 
     if (check.next()) {
         QSqlQuery update;
-        update.prepare("UPDATE devices SET ip = :ip, vendor = :vendor, last_seen = :last WHERE mac = :mac");
+        update.prepare("UPDATE devices SET ip = :ip, vendor = :vendor, "
+                       "device_name = COALESCE(NULLIF(:name, 'Unknown'), device_name), "
+                       "last_seen = :last WHERE mac = :mac");
         update.bindValue(":ip", device.ip());
         update.bindValue(":vendor", device.vendor());
+        update.bindValue(":name", device.deviceName());
         update.bindValue(":last", device.lastSeen().toString(format));
         update.bindValue(":mac", device.mac());
         update.exec();
@@ -144,6 +147,14 @@ bool DatabaseManager::setDeviceStatus(const QString &mac, const QString &status)
     query.prepare("UPDATE devices SET status = :status, trusted = :trusted WHERE mac = :mac");
     query.bindValue(":status", status);
     query.bindValue(":trusted", status == "Trusted" ? 1 : 0);
+    query.bindValue(":mac", mac);
+    return query.exec();
+}
+bool DatabaseManager::setDeviceName(const QString &mac, const QString &name)
+{
+    QSqlQuery query;
+    query.prepare("UPDATE devices SET device_name = :name WHERE mac = :mac");
+    query.bindValue(":name", name);
     query.bindValue(":mac", mac);
     return query.exec();
 }

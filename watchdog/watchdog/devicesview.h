@@ -28,6 +28,7 @@ private:
     void showDetails();
     int selectedIndex() const;
     void setStatusOfSelected(const QString &status);
+    void renameSelected();
     void selectByMac(const QString &mac);
 
     DatabaseManager *m_db;
@@ -49,6 +50,8 @@ private:
 
     QPushButton *m_trustButton;
     QPushButton *m_blockButton;
+    QLineEdit *m_nameEdit;
+    QPushButton *m_renameButton;
 
     QList<Device> m_all;
     QList<Device> m_filtered;

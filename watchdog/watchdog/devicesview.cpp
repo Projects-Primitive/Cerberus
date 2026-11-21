@@ -99,6 +99,12 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
     trustLayout->addWidget(trustTitle);
     trustLayout->addWidget(m_trustButton);
     trustLayout->addWidget(m_blockButton);
+    m_nameEdit = new QLineEdit;
+    m_nameEdit->setPlaceholderText("Device name");
+    m_renameButton = new QPushButton("Save Name");
+    m_renameButton->setObjectName("pageButton");
+    trustLayout->addWidget(m_nameEdit);
+    trustLayout->addWidget(m_renameButton);
     trustLayout->addStretch();
 
     QHBoxLayout *bottom = new QHBoxLayout;
@@ -120,6 +126,7 @@ DevicesView::DevicesView(DatabaseManager *db, QWidget *parent)
     connect(m_blockButton, &QPushButton::clicked, this, [this]() {
         setStatusOfSelected("Blocked");
     });
+    connect(m_renameButton, &QPushButton::clicked, this, &DevicesView::renameSelected);
 
     loadDevices();
 }
@@ -202,8 +209,11 @@ void DevicesView::showDetails()
 
     m_trustButton->setEnabled(hasSelection);
     m_blockButton->setEnabled(hasSelection);
+    m_nameEdit->setEnabled(hasSelection);
+    m_renameButton->setEnabled(hasSelection);
 
     if (!hasSelection) {
+                m_nameEdit->clear();
         m_detailIp->setText("-");
         m_detailMac->setText("-");
         m_detailVendor->setText("-");
@@ -214,6 +224,7 @@ void DevicesView::showDetails()
     }
 
     const Device &d = m_filtered[index];
+        m_nameEdit->setText(d.deviceName() == "Unknown" ? "" : d.deviceName());
     m_detailIp->setText(d.ip());
     m_detailMac->setText(d.mac());
     m_detailVendor->setText(d.vendor());
@@ -297,4 +308,20 @@ void DevicesView::onScanFinished(int count)
     loadDevices();
     m_scanButton->setText("Scan Network");
     m_scanButton->setEnabled(true);
+}
+void DevicesView::renameSelected()
+{
+    int index = selectedIndex();
+    if (index < 0 || index >= m_filtered.size())
+        return;
+
+    QString name = m_nameEdit->text().trimmed();
+    if (name.isEmpty())
+        return;
+
+    QString mac = m_filtered[index].mac();
+    m_db->setDeviceName(mac, name);
+
+    loadDevices();
+    selectByMac(mac);
 }

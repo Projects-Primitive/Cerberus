@@ -1,3 +1,4 @@
+#include <QHostInfo>
 #include "watchdog.h"
 #include <QProcess>
 #include <QRegularExpression>
@@ -26,8 +27,15 @@ void Watchdog::start()
         QRegularExpressionMatch match = it.next();
         QString ip = match.captured(1);
         QString mac = match.captured(2).toUpper().replace("-", ":");
-
         Device device(ip, mac);
+
+        QHostInfo info = QHostInfo::fromName(ip);
+        if (info.error() == QHostInfo::NoError
+            && !info.hostName().isEmpty()
+            && info.hostName() != ip) {
+            device.setDeviceName(info.hostName());
+        }
+
         emit deviceFound(device);
         count++;
     }
