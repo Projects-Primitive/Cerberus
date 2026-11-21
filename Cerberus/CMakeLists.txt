@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 project(Cerberus LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Network)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Network Sql)
 
 qt_standard_project_setup()
 
@@ -23,6 +23,7 @@ target_link_libraries(Cerberus
         Qt::Core
         Qt::Widgets
         Qt::Network
+        Qt::Sql
 )
 
 install(TARGETS Cerberus
