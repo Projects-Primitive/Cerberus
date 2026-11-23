@@ -64,8 +64,8 @@ static void colorStatus(QTableWidget *table)
         if (!it)
             continue;
         bool active = (it->text() == "Active");
-        it->setForeground(active ? QColor(0x2ecc71) : QColor(0xff5c6c));
-        it->setBackground(active ? QColor(0x12382a) : QColor(0x3d1a22));
+it->setForeground(active ? QColor("#2ecc71") : QColor("#ff5c6c"));
+        it->setBackground(active ? QColor("#12382a") : QColor("#3d1a22"));
         it->setTextAlignment(Qt::AlignCenter);
     }
 }
@@ -206,16 +206,15 @@ static void styleHeader(QTableWidget *t)
     h->setFixedHeight(36);
 
     QPalette pal = h->palette();
-    pal.setColor(QPalette::Button, QColor(0x16233b));
-    pal.setColor(QPalette::Window, QColor(0x16233b));
-    h->setPalette(pal);
+pal.setColor(QPalette::Button, QColor("#16233b"));
+    pal.setColor(QPalette::Window, QColor("#16233b"));    h->setPalette(pal);
 
     for (int c = 0; c < t->columnCount(); ++c)
     {
         if (auto *hi = t->horizontalHeaderItem(c))
         {
-            hi->setForeground(QColor(0x4da3ff));
-            hi->setBackground(QColor(0x16233b));
+hi->setForeground(QColor("#4da3ff"));
+            hi->setBackground(QColor("#16233b"));
             QFont f = hi->font();
             f.setBold(true);
             hi->setFont(f);
@@ -264,8 +263,13 @@ static void buildPageLayouts(Ui::MainWindow *ui)
         l->setAlignment(Qt::AlignCenter);
     }
 
-    auto *rv = new QVBoxLayout(ui->reportsPage);
+delete ui->exportBox->layout();
+    auto *ev = new QVBoxLayout(ui->exportBox);
+    ev->addWidget(ui->exportCsvButton);
+    ev->addWidget(ui->exportPdfButton);
+    ev->addStretch();
 
+    auto *rv = new QVBoxLayout(ui->reportsPage);
     auto *reportsSub = new QLabel("Generate and export security reports");
     reportsSub->setStyleSheet("color: #8a97ad;");
 
@@ -283,8 +287,7 @@ static void buildPageLayouts(Ui::MainWindow *ui)
     rv->addWidget(reportsSub);
     rv->addLayout(top);
     rv->addLayout(mid);
-    rv->addStretch();
-}
+    rv->addStretch();}
 static const QString kStyleSheet = R"(
     QMainWindow, QStackedWidget, QWidget#centralwidget, QWidget#gatekeeperPage, QWidget#bannedPage, QWidget#reportsPage { background-color: #0b1220; color: #e6edf7; font-size: 10pt; }
     QGroupBox, QLabel, QLineEdit, QSpinBox, QDateEdit, QPlainTextEdit, QPushButton, QListWidget { color: #e6edf7; font-size: 10pt; }
