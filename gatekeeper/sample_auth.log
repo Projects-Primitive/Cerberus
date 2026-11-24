@@ -1,0 +1,12 @@
+Nov 25 10:15:01 server sshd[1021]: Failed password for root from 192.168.1.50 port 51234 ssh2
+Nov 25 10:15:05 server sshd[1022]: Failed password for root from 192.168.1.50 port 51235 ssh2
+Nov 25 10:15:10 server sshd[1023]: Failed password for admin from 192.168.1.50 port 51236 ssh2
+Nov 25 10:15:14 server sshd[1024]: Failed password for root from 192.168.1.50 port 51237 ssh2
+Nov 25 10:15:18 server sshd[1025]: Failed password for user from 192.168.1.50 port 51238 ssh2
+Nov 25 10:15:22 server sshd[1026]: Failed password for root from 192.168.1.50 port 51239 ssh2
+Nov 25 10:16:01 server sshd[1030]: Failed password for guest from 10.0.0.12 port 44120 ssh2
+Nov 25 10:16:08 server sshd[1031]: Failed password for guest from 10.0.0.12 port 44121 ssh2
+Nov 25 10:16:12 server sshd[1032]: Failed password for admin from 10.0.0.12 port 44122 ssh2
+Nov 25 10:16:15 server sshd[1033]: Failed password for root from 10.0.0.12 port 44123 ssh2
+Nov 25 10:16:19 server sshd[1034]: Failed password for root from 10.0.0.12 port 44124 ssh2
+Nov 25 10:18:00 server sshd[1040]: Failed password for admin from 172.16.0.8 port 33210 ssh2
