@@ -2,6 +2,8 @@
 #include "ui_mainwindow.h"
 #include "devicesview.h"
 #include "../../trapdoor/trapdoorview.h"
+#include "../../gatekeeper/gatekeeperview.h"
+#include "../../dashboard/dashboardview.h"
 #include <QWidget>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -39,6 +41,7 @@ MainWindow::MainWindow(QWidget *parent)
     sideLayout->addWidget(logo);
 
     QStackedWidget *pages = new QStackedWidget;
+    GatekeeperView *gatekeeperView = nullptr;
 
     QStringList names = {"Dashboard", "Devices", "Alerts", "Trapdoor",
                          "Gatekeeper", "Banned IPs", "Reports", "Settings"};
@@ -51,10 +54,17 @@ MainWindow::MainWindow(QWidget *parent)
         sideLayout->addWidget(button);
 
         QWidget *page;
-        if (names[i] == "Devices") {
+        if (names[i] == "Dashboard") {
+            page = new DashboardView(this);
+        } else if (names[i] == "Devices") {
             page = new DevicesView(&m_db);
         } else if (names[i] == "Trapdoor") {
             page = new TrapdoorView(this);
+        } else if (names[i] == "Gatekeeper") {
+            gatekeeperView = new GatekeeperView(this);
+            page = gatekeeperView;
+        } else if (names[i] == "Banned IPs" || names[i] == "Reports") {
+            page = new QWidget;
         } else {
             QLabel *label = new QLabel(names[i] + " page (coming soon)");
             label->setAlignment(Qt::AlignCenter);
@@ -62,11 +72,24 @@ MainWindow::MainWindow(QWidget *parent)
         }
         pages->addWidget(page);
 
-        connect(button, &QPushButton::clicked, this, [pages, i]() {
-            pages->setCurrentIndex(i);
+
+        QString name = names[i];
+       connect(button, &QPushButton::clicked, this, [pages, i, name, gatekeeperView, names]() {
+            if (name == "Banned IPs" && gatekeeperView) {
+                pages->setCurrentIndex(names.indexOf("Gatekeeper"));
+                gatekeeperView->showPage(1);
+            } else if (name == "Reports" && gatekeeperView) {
+                pages->setCurrentIndex(names.indexOf("Gatekeeper"));
+                gatekeeperView->showPage(2);
+            } else {
+                pages->setCurrentIndex(i);
+                if (name == "Gatekeeper" && gatekeeperView)
+                    gatekeeperView->showPage(0);
+            }
         });
 
-        if (names[i] == "Devices") {
+
+        if (names[i] == "Dashboard") {
             button->setChecked(true);
             pages->setCurrentIndex(i);
         }
