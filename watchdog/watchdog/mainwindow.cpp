@@ -2,7 +2,10 @@
 #include "ui_mainwindow.h"
 #include "devicesview.h"
 #include "../../trapdoor/trapdoorview.h"
-#include "../../gatekeeper/gatekeeperview.h"
+#include "../../gatekeeper/gatekeeperpage.h"
+#include "../../gatekeeper/bannedpage.h"
+#include "../../gatekeeper/reportspage.h"
+#include "../../gatekeeper/settingspage.h"
 #include "../../dashboard/dashboardview.h"
 #include <QWidget>
 #include <QHBoxLayout>
@@ -23,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_db.open("cerberus.db");
     m_db.createTables();
     m_db.addVendor("C8E7D8", "My Router (test)");
-        m_db.addVendor("D019D3", "Itel Mobile");
+    m_db.addVendor("D019D3", "Itel Mobile");
 
     QWidget *central = new QWidget(this);
     QHBoxLayout *mainLayout = new QHBoxLayout(central);
@@ -41,7 +44,13 @@ MainWindow::MainWindow(QWidget *parent)
     sideLayout->addWidget(logo);
 
     QStackedWidget *pages = new QStackedWidget;
-    GatekeeperView *gatekeeperView = nullptr;
+    GatekeeperPage *gatekeeperPage = new GatekeeperPage;
+    BannedPage *bannedPage = new BannedPage;
+    ReportsPage *reportsPage = new ReportsPage(gatekeeperPage, bannedPage);
+    SettingsPage *settingsPage = new SettingsPage;
+
+    connect(gatekeeperPage, &GatekeeperPage::banRequested,
+            bannedPage, &BannedPage::banIp);
 
     QStringList names = {"Dashboard", "Devices", "Alerts", "Trapdoor",
                          "Gatekeeper", "Banned IPs", "Reports", "Settings"};
@@ -61,10 +70,13 @@ MainWindow::MainWindow(QWidget *parent)
         } else if (names[i] == "Trapdoor") {
             page = new TrapdoorView(this);
         } else if (names[i] == "Gatekeeper") {
-            gatekeeperView = new GatekeeperView(this);
-            page = gatekeeperView;
-        } else if (names[i] == "Banned IPs" || names[i] == "Reports") {
-            page = new QWidget;
+            page = gatekeeperPage;
+        } else if (names[i] == "Banned IPs") {
+            page = bannedPage;
+        } else if (names[i] == "Reports") {
+            page = reportsPage;
+        } else if (names[i] == "Settings") {
+            page = settingsPage;
         } else {
             QLabel *label = new QLabel(names[i] + " page (coming soon)");
             label->setAlignment(Qt::AlignCenter);
@@ -72,22 +84,9 @@ MainWindow::MainWindow(QWidget *parent)
         }
         pages->addWidget(page);
 
-
-        QString name = names[i];
-       connect(button, &QPushButton::clicked, this, [pages, i, name, gatekeeperView, names]() {
-            if (name == "Banned IPs" && gatekeeperView) {
-                pages->setCurrentIndex(names.indexOf("Gatekeeper"));
-                gatekeeperView->showPage(1);
-            } else if (name == "Reports" && gatekeeperView) {
-                pages->setCurrentIndex(names.indexOf("Gatekeeper"));
-                gatekeeperView->showPage(2);
-            } else {
-                pages->setCurrentIndex(i);
-                if (name == "Gatekeeper" && gatekeeperView)
-                    gatekeeperView->showPage(0);
-            }
+        connect(button, &QPushButton::clicked, this, [pages, i]() {
+            pages->setCurrentIndex(i);
         });
-
 
         if (names[i] == "Dashboard") {
             button->setChecked(true);
