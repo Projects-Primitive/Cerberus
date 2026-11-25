@@ -2,6 +2,11 @@
 #include "ui_mainwindow.h"
 #include "devicesview.h"
 #include "../../trapdoor/trapdoorview.h"
+#include "../../gatekeeper/gatekeeperpage.h"
+#include "../../gatekeeper/bannedpage.h"
+#include "../../gatekeeper/reportspage.h"
+#include "../../gatekeeper/settingspage.h"
+#include "../../dashboard/dashboardview.h"
 #include <QWidget>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -21,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_db.open("cerberus.db");
     m_db.createTables();
     m_db.addVendor("C8E7D8", "My Router (test)");
-        m_db.addVendor("D019D3", "Itel Mobile");
+    m_db.addVendor("D019D3", "Itel Mobile");
 
     QWidget *central = new QWidget(this);
     QHBoxLayout *mainLayout = new QHBoxLayout(central);
@@ -39,6 +44,13 @@ MainWindow::MainWindow(QWidget *parent)
     sideLayout->addWidget(logo);
 
     QStackedWidget *pages = new QStackedWidget;
+    GatekeeperPage *gatekeeperPage = new GatekeeperPage;
+    BannedPage *bannedPage = new BannedPage;
+    ReportsPage *reportsPage = new ReportsPage(gatekeeperPage, bannedPage);
+    SettingsPage *settingsPage = new SettingsPage;
+
+    connect(gatekeeperPage, &GatekeeperPage::banRequested,
+            bannedPage, &BannedPage::banIp);
 
     QStringList names = {"Dashboard", "Devices", "Alerts", "Trapdoor",
                          "Gatekeeper", "Banned IPs", "Reports", "Settings"};
@@ -51,10 +63,20 @@ MainWindow::MainWindow(QWidget *parent)
         sideLayout->addWidget(button);
 
         QWidget *page;
-        if (names[i] == "Devices") {
+        if (names[i] == "Dashboard") {
+            page = new DashboardView(this);
+        } else if (names[i] == "Devices") {
             page = new DevicesView(&m_db);
         } else if (names[i] == "Trapdoor") {
             page = new TrapdoorView(this);
+        } else if (names[i] == "Gatekeeper") {
+            page = gatekeeperPage;
+        } else if (names[i] == "Banned IPs") {
+            page = bannedPage;
+        } else if (names[i] == "Reports") {
+            page = reportsPage;
+        } else if (names[i] == "Settings") {
+            page = settingsPage;
         } else {
             QLabel *label = new QLabel(names[i] + " page (coming soon)");
             label->setAlignment(Qt::AlignCenter);
@@ -66,7 +88,7 @@ MainWindow::MainWindow(QWidget *parent)
             pages->setCurrentIndex(i);
         });
 
-        if (names[i] == "Devices") {
+        if (names[i] == "Dashboard") {
             button->setChecked(true);
             pages->setCurrentIndex(i);
         }

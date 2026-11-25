@@ -13,6 +13,7 @@ TrapdoorView::TrapdoorView(QWidget *parent)
     , ui(new Ui::TrapdoorView)
 {
     ui->setupUi(this);
+     ui->logTextEdit->document()->setMaximumBlockCount(100);
     server = new QTcpServer(this);
     connect(server, &QTcpServer::newConnection, this, &TrapdoorView::onNewConnection);
 
@@ -24,13 +25,13 @@ TrapdoorView::TrapdoorView(QWidget *parent)
     ui->statusLabel->setText("Status: Stopped");
     ui->statusLabel->setStyleSheet("color: #ff4d4d; font-weight: bold;");
     setStyleSheet(
-        "QWidget { background-color: #0b1220; color: #e6e6e6; }"
-        "QGroupBox { border: 1px solid white; margin-top: 10px; padding-top: 10px; }"
-        "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }"
-        "QSpinBox, QComboBox, QTextEdit, QPlainTextEdit { border: 1px solid white; background-color: #0d1626; }"
-        "QTableWidget { border: 1px solid white; background-color: #0d1626; gridline-color: #8a94a6; }"
-        "QHeaderView::section { background-color: #16213a; border: 1px solid #8a94a6; padding: 4px; }"
-        "QPushButton { border-radius: 4px; padding: 6px; }"
+        "QWidget { background-color: #0a0f1c; color: #e5e7eb; }"
+        "QGroupBox { background-color: #0f1729; border: 1px solid #1f2937; border-radius: 10px; margin-top: 12px; padding-top: 14px; }"
+        "QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 4px; color: #9ca3af; }"
+        "QSpinBox, QComboBox, QTextEdit, QPlainTextEdit { border: 1px solid #1f2937; border-radius: 6px; background-color: #0f1729; padding: 4px; }"
+        "QTableWidget { border: 1px solid #1f2937; border-radius: 10px; background-color: #0f1729; gridline-color: #1f2937; }"
+        "QHeaderView::section { background-color: #0f1729; color: #9ca3af; border: none; border-bottom: 1px solid #1f2937; padding: 6px; }"
+        "QPushButton { border-radius: 6px; padding: 8px 14px; font-weight: bold; }"
         "QPushButton#startButton { background-color: #1e9e4a; }"
         "QPushButton#stopButton { background-color: #d63031; }"
         );
@@ -66,6 +67,7 @@ void TrapdoorView::onNewConnection()
 {
     QTcpSocket *client = server->nextPendingConnection();
     QString ip = client->peerAddress().toString();
+    if (ip.startsWith("::ffff:")) ip = ip.mid(7);
     quint16 clientPort = client->peerPort();
     QString time = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
     int row = ui->hitsTable->rowCount();
@@ -97,6 +99,10 @@ void TrapdoorView::onNewConnection()
     if (!a.exec()) {
         ui->logTextEdit->appendPlainText("Alert save failed: " + a.lastError().text());
     }
+    QSqlQuery s;
+    s.prepare("UPDATE devices SET status = 'Suspicious' WHERE ip = ?");
+    s.addBindValue(ip);
+    s.exec();
     client->disconnectFromHost();
 }
 void TrapdoorView::setupDatabase()
