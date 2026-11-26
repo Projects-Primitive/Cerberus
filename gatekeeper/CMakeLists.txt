@@ -14,11 +14,16 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
 set(PROJECT_SOURCES
         main.cpp
-        mainwindow.cpp
-        mainwindow.h
-        mainwindow.ui
+        pagehelpers.h
+        gatekeeperpage.cpp
+        gatekeeperpage.h
+        bannedpage.cpp
+        bannedpage.h
+        reportspage.cpp
+        reportspage.h
+        settingspage.cpp
+        settingspage.h
 )
-
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(GatekeeperTest
         MANUAL_FINALIZATION
@@ -48,7 +53,7 @@ target_link_libraries(GatekeeperTest PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
 # If you are developing for iOS or macOS you should consider setting an
 # explicit, fixed bundle identifier manually though.
 if(${QT_VERSION} VERSION_LESS 6.1.0)
-    set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.GatekeeperTest)
+  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.GatekeeperTest)
 endif()
 set_target_properties(GatekeeperTest PROPERTIES
     ${BUNDLE_ID_OPTION}

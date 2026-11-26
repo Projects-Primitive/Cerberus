@@ -179,8 +179,12 @@ void DevicesView::showPage()
         QTableWidgetItem *statusItem = new QTableWidgetItem(d.status());
         if (d.status() == "Trusted")
             statusItem->setForeground(QColor("#22c55e"));
-        else
+        else if (d.status() == "Suspicious")
+            statusItem->setForeground(QColor("#facc15"));
+        else if (d.status() == "Blocked")
             statusItem->setForeground(QColor("#ef4444"));
+        else
+            statusItem->setForeground(QColor("#38bdf8"));
         m_table->setItem(row, 4, statusItem);
 
         m_table->setItem(row, 5, new QTableWidgetItem(d.firstSeen().toString("yyyy-MM-dd HH:mm")));

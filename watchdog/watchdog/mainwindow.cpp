@@ -3,6 +3,11 @@
 #include "devicesview.h"
 #include "alertsview.h"
 #include "../../trapdoor/trapdoorview.h"
+#include "../../gatekeeper/gatekeeperpage.h"
+#include "../../gatekeeper/bannedpage.h"
+#include "../../gatekeeper/reportspage.h"
+#include "../../gatekeeper/settingspage.h"
+#include "../../dashboard/dashboardview.h"
 #include <QWidget>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -40,6 +45,13 @@ MainWindow::MainWindow(QWidget *parent)
     sideLayout->addWidget(logo);
 
     QStackedWidget *pages = new QStackedWidget;
+    GatekeeperPage *gatekeeperPage = new GatekeeperPage;
+    BannedPage *bannedPage = new BannedPage;
+    ReportsPage *reportsPage = new ReportsPage(gatekeeperPage, bannedPage);
+    SettingsPage *settingsPage = new SettingsPage;
+
+    connect(gatekeeperPage, &GatekeeperPage::banRequested,
+            bannedPage, &BannedPage::banIp);
 
     AlertsView *alertsView = nullptr;
     QStringList names = {"Dashboard", "Watchdog", "Alerts", "Trapdoor",
@@ -53,13 +65,23 @@ MainWindow::MainWindow(QWidget *parent)
         sideLayout->addWidget(button);
 
         QWidget *page;
-        if (names[i] == "Watchdog") {
+        if (names[i] == "Dashboard") {
+            page = new DashboardView(this);
+        } else if (names[i] == "Watchdog") {
             page = new DevicesView(&m_db);
         } else if (names[i] == "Alerts") {
             alertsView = new AlertsView(&m_db);
             page = alertsView;
         } else if (names[i] == "Trapdoor") {
             page = new TrapdoorView(this);
+        } else if (names[i] == "Gatekeeper") {
+            page = gatekeeperPage;
+        } else if (names[i] == "Banned IPs") {
+            page = bannedPage;
+        } else if (names[i] == "Reports") {
+            page = reportsPage;
+        } else if (names[i] == "Settings") {
+            page = settingsPage;
         } else {
             QLabel *label = new QLabel(names[i] + " page (coming soon)");
             label->setAlignment(Qt::AlignCenter);
@@ -71,7 +93,7 @@ MainWindow::MainWindow(QWidget *parent)
             pages->setCurrentIndex(i);
         });
 
-        if (names[i] == "Watchdog") {
+        if (names[i] == "Dashboard") {
             button->setChecked(true);
             pages->setCurrentIndex(i);
         }

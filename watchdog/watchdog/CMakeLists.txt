@@ -16,11 +16,24 @@ qt_add_executable(watchdog
     watchdog.h watchdog.cpp
     databasemanager.h databasemanager.cpp
     devicesview.h devicesview.cpp
+    alert.h alert.cpp
+    alertsview.h alertsview.cpp
+    ../../dashboard/dashboardview.h
+    ../../dashboard/dashboardview.cpp
     ../../trapdoor/trapdoorview.h
     ../../trapdoor/trapdoorview.cpp
     ../../trapdoor/trapdoorview.ui
-    alert.h alert.cpp
-    alertsview.h alertsview.cpp
+    ../../gatekeeper/gatekeeperpage.h
+    ../../gatekeeper/gatekeeperpage.cpp
+    ../../gatekeeper/bannedpage.h
+    ../../gatekeeper/bannedpage.cpp
+    ../../gatekeeper/reportspage.h
+    ../../gatekeeper/reportspage.cpp
+    ../../gatekeeper/settingspage.h
+    ../../gatekeeper/settingspage.cpp
+    ../../gatekeeper/pagehelpers.h
+    ../../login/logindialog.h
+    ../../login/logindialog.cpp
 )
 
 target_link_libraries(watchdog
