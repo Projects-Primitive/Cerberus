@@ -19,6 +19,8 @@ qt_add_executable(watchdog
     ../../trapdoor/trapdoorview.h
     ../../trapdoor/trapdoorview.cpp
     ../../trapdoor/trapdoorview.ui
+    alert.h alert.cpp
+    alertsview.h alertsview.cpp
 )
 
 target_link_libraries(watchdog

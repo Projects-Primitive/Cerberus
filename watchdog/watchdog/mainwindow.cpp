@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "devicesview.h"
+#include "alertsview.h"
 #include "../../trapdoor/trapdoorview.h"
 #include <QWidget>
 #include <QHBoxLayout>
@@ -21,7 +22,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_db.open("cerberus.db");
     m_db.createTables();
     m_db.addVendor("C8E7D8", "My Router (test)");
-        m_db.addVendor("D019D3", "Itel Mobile");
+    m_db.addVendor("D019D3", "Itel Mobile");
 
     QWidget *central = new QWidget(this);
     QHBoxLayout *mainLayout = new QHBoxLayout(central);
@@ -40,7 +41,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     QStackedWidget *pages = new QStackedWidget;
 
-    QStringList names = {"Dashboard", "Devices", "Alerts", "Trapdoor",
+    AlertsView *alertsView = nullptr;
+    QStringList names = {"Dashboard", "Watchdog", "Alerts", "Trapdoor",
                          "Gatekeeper", "Banned IPs", "Reports", "Settings"};
 
     for (int i = 0; i < names.size(); i++) {
@@ -51,8 +53,11 @@ MainWindow::MainWindow(QWidget *parent)
         sideLayout->addWidget(button);
 
         QWidget *page;
-        if (names[i] == "Devices") {
+        if (names[i] == "Watchdog") {
             page = new DevicesView(&m_db);
+        } else if (names[i] == "Alerts") {
+            alertsView = new AlertsView(&m_db);
+            page = alertsView;
         } else if (names[i] == "Trapdoor") {
             page = new TrapdoorView(this);
         } else {
@@ -66,12 +71,17 @@ MainWindow::MainWindow(QWidget *parent)
             pages->setCurrentIndex(i);
         });
 
-        if (names[i] == "Devices") {
+        if (names[i] == "Watchdog") {
             button->setChecked(true);
             pages->setCurrentIndex(i);
         }
     }
     sideLayout->addStretch();
+
+    connect(pages, &QStackedWidget::currentChanged, this, [pages, alertsView](int) {
+        if (alertsView && pages->currentWidget() == alertsView)
+            alertsView->loadAlerts();
+    });
 
     mainLayout->addWidget(sidebar);
     mainLayout->addWidget(pages);

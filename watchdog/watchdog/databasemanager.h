@@ -4,6 +4,7 @@
 #include <QString>
 #include <QSqlDatabase>
 #include "device.h"
+#include "alert.h"
 #include <QList>
 
 class DatabaseManager
@@ -24,6 +25,8 @@ public:
         QList<Device> allDevices();
             bool setDeviceStatus(const QString &mac, const QString &status);
                 bool setDeviceName(const QString &mac, const QString &name);
+            QList<Alert> allAlerts();
+            bool acknowledgeAlert(int id);
 
 private:
     QSqlDatabase m_db;

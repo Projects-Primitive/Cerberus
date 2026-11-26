@@ -158,3 +158,28 @@ bool DatabaseManager::setDeviceName(const QString &mac, const QString &name)
     query.bindValue(":mac", mac);
     return query.exec();
 }
+QList<Alert> DatabaseManager::allAlerts()
+{
+    QList<Alert> list;
+
+    QSqlQuery query("SELECT id, type, message, severity, timestamp, acknowledged "
+                    "FROM alerts ORDER BY timestamp DESC, id DESC");
+    while (query.next()) {
+        Alert a(query.value(1).toString(),
+                query.value(2).toString(),
+                query.value(3).toString());
+        a.setId(query.value(0).toInt());
+        a.setTimestamp(QDateTime::fromString(query.value(4).toString(), "yyyy-MM-dd HH:mm:ss"));
+        a.setAcknowledged(query.value(5).toInt() == 1);
+        list.append(a);
+    }
+    return list;
+}
+
+bool DatabaseManager::acknowledgeAlert(int id)
+{
+    QSqlQuery query;
+    query.prepare("UPDATE alerts SET acknowledged = 1 WHERE id = :id");
+    query.bindValue(":id", id);
+    return query.exec();
+}
