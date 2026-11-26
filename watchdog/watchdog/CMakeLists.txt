@@ -32,6 +32,8 @@ qt_add_executable(watchdog
     ../../gatekeeper/pagehelpers.h
     ../../login/logindialog.h
     ../../login/logindialog.cpp
+    ../../login/changecredentialsdialog.h
+    ../../login/changecredentialsdialog.cpp
 
 )
 

@@ -3,6 +3,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSettings>
 
 LoginDialog::LoginDialog(QWidget *parent)
     : QDialog(parent)
@@ -47,7 +48,11 @@ LoginDialog::LoginDialog(QWidget *parent)
 
 void LoginDialog::checkLogin()
 {
-    if (userEdit->text() == "admin" && passEdit->text() == "1234") {
+    QSettings s("Cerberus", "Cerberus");
+    QString user = s.value("login/username", "admin").toString();
+    QString pass = s.value("login/password", "1234").toString();
+
+    if (userEdit->text() == user && passEdit->text() == pass) {
         accept();
     } else {
         errorLabel->setText("Wrong username or password");

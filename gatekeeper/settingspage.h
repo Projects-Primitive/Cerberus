@@ -22,6 +22,7 @@ public:
 private slots:
     void onBrowseDatabase();
     void onSaveSettings();
+    void onChangeLogin();
 
 private:
     QComboBox *networkInterfaceCombo;
