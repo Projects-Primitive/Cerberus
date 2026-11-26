@@ -15,6 +15,8 @@
 #include <QSettings>
 #include <QPainter>
 #include <QStyleOptionButton>
+#include "../login/changecredentialsdialog.h"
+#include <QPushButton>
 
 //  On/Off Toggle Switch widget
 class ToggleSwitch : public QCheckBox
@@ -188,6 +190,8 @@ SettingsPage::SettingsPage(QWidget *parent)
 
     auto *saveRow = new QHBoxLayout;
     saveRow->addStretch();
+    auto *changeLoginBtn = new QPushButton("Change Login");
+    saveRow->addWidget(changeLoginBtn);
     saveRow->addWidget(saveBtn);
 
     auto *dv = new QVBoxLayout(dbBox);
@@ -209,6 +213,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     mainLayout->addLayout(grid, 1);
 
     setStyleSheet(kSettingsStyle);
+    connect(changeLoginBtn, &QPushButton::clicked, this, &SettingsPage::onChangeLogin);
 
     QSettings settings("CerberusTeam", "SecurityMonitor");
     networkInterfaceCombo->setCurrentIndex(settings.value("networkInterface", 0).toInt());
@@ -239,6 +244,11 @@ void SettingsPage::onBrowseDatabase()
     QString path = QFileDialog::getSaveFileName(this, "Select Database File", dbLocationEdit->text(), "SQLite Database (*.db);;All Files (*.*)");
     if (!path.isEmpty())
         dbLocationEdit->setText(path);
+}
+void SettingsPage::onChangeLogin()
+{
+    ChangeCredentialsDialog dlg(this);
+    dlg.exec();
 }
 
 void SettingsPage::onSaveSettings()
