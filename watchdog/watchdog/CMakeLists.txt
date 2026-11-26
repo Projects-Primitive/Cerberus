@@ -30,6 +30,8 @@ qt_add_executable(watchdog
     ../../gatekeeper/settingspage.h
     ../../gatekeeper/settingspage.cpp
     ../../gatekeeper/pagehelpers.h
+    ../../login/logindialog.h
+    ../../login/logindialog.cpp
 
 )
 
