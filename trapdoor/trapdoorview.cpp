@@ -7,12 +7,39 @@
 #include <QSqlError>
 #include <QTableWidgetItem>
 #include "ui_trapdoorview.h"
+#include <QGridLayout>
+#include <QVBoxLayout>
+#include <QFile>
+#include <QTextStream>
+#include <QFileDialog>
 
 TrapdoorView::TrapdoorView(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::TrapdoorView)
 {
     ui->setupUi(this);
+    QVBoxLayout *tableLayout = new QVBoxLayout(ui->groupBox_2);
+    tableLayout->addWidget(ui->hitsTable);
+
+    QVBoxLayout *logLayout = new QVBoxLayout(ui->groupBox_3);
+    logLayout->addWidget(ui->logTextEdit);
+
+    QGridLayout *pageLayout = new QGridLayout(this);
+    pageLayout->addWidget(ui->groupBox,   0, 0);
+    pageLayout->addWidget(ui->groupBox_2, 0, 1);
+    pageLayout->addWidget(ui->groupBox_3, 1, 0, 1, 2);
+    pageLayout->setColumnStretch(0, 1);
+    pageLayout->setColumnStretch(1, 2);
+    pageLayout->setRowStretch(0, 2);
+    pageLayout->setRowStretch(1, 1);
+    QPushButton *exportButton = new QPushButton("Export Log");
+    exportButton->setStyleSheet("background-color: #2563eb; color: white;");
+    tableLayout->addWidget(exportButton);
+    connect(exportButton, &QPushButton::clicked, this, &TrapdoorView::onExportClicked);
+    QPushButton *clearButton = new QPushButton("Clear Hits");
+    clearButton->setStyleSheet("background-color: #475569; color: white;");
+    tableLayout->addWidget(clearButton);
+    connect(clearButton, &QPushButton::clicked, this, &TrapdoorView::onClearClicked);
      ui->logTextEdit->document()->setMaximumBlockCount(100);
     server = new QTcpServer(this);
     connect(server, &QTcpServer::newConnection, this, &TrapdoorView::onNewConnection);
@@ -54,6 +81,40 @@ void TrapdoorView::onStartClicked()
     } else {
         ui->statusLabel->setText("Status: Failed");
     }
+}
+void TrapdoorView::onClearClicked()
+{
+    ui->hitsTable->setRowCount(0);
+    ui->logTextEdit->clear();
+
+    QSqlQuery q;
+    q.exec("DELETE FROM trapdoor_hits");
+}
+void TrapdoorView::onExportClicked()
+{
+    QString path = QFileDialog::getSaveFileName(this, "Export Trapdoor Log",
+                                                "trapdoor_log.txt", "Log Files (*.log *.txt)");
+    if (path.isEmpty())
+        return;
+
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return;
+
+    QTextStream out(&file);
+    QSqlQuery q("SELECT ip, port, time FROM trapdoor_hits ORDER BY id");
+    while (q.next()) {
+        QString ip = q.value(0).toString();
+        if (ip.startsWith("::ffff:"))
+            ip = ip.mid(7);
+
+        QDateTime dt = QDateTime::fromString(q.value(2).toString(), "yyyy-MM-dd hh:mm:ss");
+        QString stamp = QLocale::c().toString(dt, "MMM d hh:mm:ss");
+
+        out << stamp << " trapdoor sshd: Failed password for root from "
+            << ip << " port " << q.value(1).toString() << "\n";
+    }
+    ui->logTextEdit->appendPlainText("Log exported: " + path);
 }
 
 void TrapdoorView::onStopClicked()

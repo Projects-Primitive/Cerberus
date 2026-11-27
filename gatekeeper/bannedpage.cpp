@@ -59,6 +59,8 @@ BannedPage::BannedPage(QWidget *parent)
     auto *addIpButton = new QPushButton("Add IP");
     addIpButton->setObjectName("addIpButton");
 
+    auto *deleteIpButton = new QPushButton("Delete IP");
+
     // ---------- Table ----------
     table = new QTableWidget;
     table->setColumnCount(5);
@@ -74,6 +76,7 @@ BannedPage::BannedPage(QWidget *parent)
     top->addLayout(titleCol);
     top->addStretch();
     top->addWidget(addIpButton);
+    top->addWidget(deleteIpButton);
 
     auto *v = new QVBoxLayout(this);
     v->addLayout(top);
@@ -88,6 +91,7 @@ BannedPage::BannedPage(QWidget *parent)
     table->setColumnWidth(4, 110);
 
     connect(addIpButton, &QPushButton::clicked, this, &BannedPage::onAddIp);
+    connect(deleteIpButton, &QPushButton::clicked, this, &BannedPage::onDeleteIp);
 }
 
 BannedPage::~BannedPage()
@@ -157,6 +161,23 @@ void BannedPage::onAddIp()
         return;
     }
     banIp(ip, "Manually Added");
+}
+
+void BannedPage::onDeleteIp()
+{
+    int row = table->currentRow();
+    if (row < 0)
+    {
+        QMessageBox::warning(this, "Selection Error", "Please select an IP first!");
+        return;
+    }
+
+    QString ip = cellText(table, row, 0);
+    if (QMessageBox::question(this, "Delete IP", "Delete " + ip + " from the list?") != QMessageBox::Yes)
+        return;
+
+    table->removeRow(row);
+    save();
 }
 
 void BannedPage::unbanSelected()

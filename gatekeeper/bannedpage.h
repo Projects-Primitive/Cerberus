@@ -28,6 +28,7 @@ public slots:
 
 private slots:
     void onAddIp();
+    void onDeleteIp();
     void unbanSelected();
 
 private:

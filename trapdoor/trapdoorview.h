@@ -19,6 +19,8 @@ private slots:
     void onStartClicked();
     void onStopClicked();
     void onNewConnection();
+    void onClearClicked();
+    void onExportClicked();
 
 private:
     void setupDatabase();
