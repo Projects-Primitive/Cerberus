@@ -18,6 +18,8 @@
 #include <QPageSize>
 #include <QSet>
 #include <QDate>
+#include <QSqlQuery>
+#include <QVariant>
 
 //  REPORTS PAGE-ER SHOB COLOR EKHANE CHANGE KORUN
 static const QString kReportsStyle = R"(
@@ -199,7 +201,14 @@ void ReportsPage::onGenerate()
     totalEventsLabel->setText("Total Events: " + QString::number(totalEvents));
     alertsLabel->setText("Alerts: " + QString::number(bruteForce));
     bruteForceLabel->setText("Brute Force: " + QString::number(bruteForce));
-    trapdoorHitsLabel->setText("Trapdoor Hits: 0");
+    int trapHits = 0;
+    QSqlQuery q;
+    q.prepare("SELECT COUNT(*) FROM trapdoor_hits WHERE date(time) BETWEEN ? AND ?");
+    q.addBindValue(from.toString("yyyy-MM-dd"));
+    q.addBindValue(to.toString("yyyy-MM-dd"));
+    if (q.exec() && q.next())
+        trapHits = q.value(0).toInt();
+    trapdoorHitsLabel->setText("Trapdoor Hits: " + QString::number(trapHits));
     uniqueIpsLabel->setText("Unique IPs: " + QString::number(uniqueIps.size()));
     bannedIpsLabel->setText("Banned IPs: " + QString::number(banned));
 
