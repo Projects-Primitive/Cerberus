@@ -27,6 +27,8 @@ private:
     void loadHits();
     Ui::TrapdoorView *ui;
     QTcpServer *server;
+    QHash<QString, QDateTime> lastHit;
+
 };
 
 #endif // TRAPDOORVIEW_H

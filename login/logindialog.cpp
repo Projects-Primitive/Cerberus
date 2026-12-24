@@ -5,17 +5,18 @@
 #include <QPushButton>
 #include <QSettings>
 
+//(parent = kon window-er bhitore),QWidget class,::class access
 LoginDialog::LoginDialog(QWidget *parent)
-    : QDialog(parent)
+    : QDialog(parent) //parent class make
 {
     setWindowTitle("CERBERUS - Login");
     setFixedSize(340, 300);
-    setStyleSheet("QDialog { background-color: #0b1220; color: #e5e7eb; }"
-                  "QLineEdit { background-color: #0f1729; border: 1px solid #1f2937;"
-                  "            border-radius: 6px; padding: 8px; color: white; }"
-                  "QPushButton { background-color: #2563eb; color: white; border: none;"
+    setStyleSheet("QDialog { background-color: #0b1220; color: #e5e7eb; }" //pura window
+                  "QLineEdit { background-color: #0f1729; border: 1px solid #1f2937;" //login box,username,password box
+                  "            border-radius: 6px; padding: 8px; color: white; }"//white likha sada
+                  "QPushButton { background-color: #2563eb; color: white; border: none;"//login button,likha white
                   "              border-radius: 6px; padding: 10px; font-weight: bold; }"
-                  "QPushButton:hover { background-color: #1d4ed8; }");
+                  "QPushButton:hover { background-color: #1d4ed8; }");//button er upor mouse nile colour change hoi
 
     QVBoxLayout *lay = new QVBoxLayout(this);
     lay->setContentsMargins(30, 25, 30, 25);
@@ -39,11 +40,12 @@ LoginDialog::LoginDialog(QWidget *parent)
     errorLabel->setAlignment(Qt::AlignCenter);
     lay->addWidget(errorLabel);
 
-    QPushButton *loginButton = new QPushButton("Login");
+    QPushButton *loginButton = new QPushButton("Login");//login likha
     lay->addWidget(loginButton);
 
-    connect(loginButton, &QPushButton::clicked, this, &LoginDialog::checkLogin);
-    connect(passEdit, &QLineEdit::returnPressed, this, &LoginDialog::checkLogin);
+    connect(loginButton, &QPushButton::clicked, this, &LoginDialog::checkLogin); //login func chalaile checklogin
+
+    connect(passEdit, &QLineEdit::returnPressed, this, &LoginDialog::checkLogin); //sm for passedit
 }
 
 void LoginDialog::checkLogin()

@@ -21,14 +21,14 @@ private:
     QWidget *makeCard(const QString &title, const QString &color, QLabel **valueOut);
     QLabel *totalLabel = nullptr;
     QLabel *trustedLabel = nullptr;
-    QLabel *unknownLabel = nullptr;
+    QLabel *unknownLabel = nullptr; //surute 0 rakhe jate garbage value na dei
     QLabel *alertsLabel = nullptr;
     QLabel *trapdoorLabel = nullptr;
     QLabel *bannedLabel = nullptr;
     QListWidget *alertList = nullptr;
     QListWidget *deviceList = nullptr;
 
-signals:
+signals: //dashboard nije kono signal dei nai
 
 };
 

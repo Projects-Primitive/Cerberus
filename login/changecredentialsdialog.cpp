@@ -10,11 +10,11 @@ ChangeCredentialsDialog::ChangeCredentialsDialog(QWidget *parent)
 {
     setWindowTitle("Change Login");
     setFixedSize(340, 330);
-    setStyleSheet("QDialog { background-color: #0b1220; color: #e5e7eb; }"
+    setStyleSheet("QDialog { background-color: #0b1220; color: #e5e7eb; }"//pura window
                   "QLabel { color: #e5e7eb; }"
-                  "QLineEdit { background-color: #0f1729; border: 1px solid #1f2937;"
+                  "QLineEdit { background-color: #0f1729; border: 1px solid #1f2937;"//login window
                   "            border-radius: 6px; padding: 8px; color: white; }"
-                  "QPushButton { background-color: #2563eb; color: white; border: none;"
+                  "QPushButton { background-color: #2563eb; color: white; border: none;"//login button
                   "              border-radius: 6px; padding: 10px; font-weight: bold; }"
                   "QPushButton:hover { background-color: #1d4ed8; }");
 
@@ -37,10 +37,10 @@ ChangeCredentialsDialog::ChangeCredentialsDialog(QWidget *parent)
 
     newPassEdit = new QLineEdit;
     newPassEdit->setPlaceholderText("New password");
-    newPassEdit->setEchoMode(QLineEdit::Password);
-    lay->addWidget(newPassEdit);
+    newPassEdit->setEchoMode(QLineEdit::Password); //jeta keyboard e type korba oita screen e dekhano
+    lay->addWidget(newPassEdit); //screen e jora lagai
 
-    messageLabel = new QLabel;
+    messageLabel = new QLabel; //new pass set hoyer por additional messege show
     messageLabel->setAlignment(Qt::AlignCenter);
     lay->addWidget(messageLabel);
 
